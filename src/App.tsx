@@ -2,15 +2,17 @@ import { useState } from 'react';
 import { getToken, setToken } from './api';
 import { GoalsView } from './GoalsView';
 import { TasksView } from './TasksView';
-import { DashboardView, ProjectsView, MembersView } from './Views';
+import { DashboardView, ProjectsView, MembersView, WeeklyView, TemplatesView } from './Views';
 
-type Tab = 'dashboard' | 'goals' | 'tasks' | 'projects' | 'members';
+type Tab = 'dashboard' | 'goals' | 'tasks' | 'weekly' | 'projects' | 'members' | 'templates';
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Дашборд', icon: '📊' },
   { id: 'goals', label: 'Цілі', icon: '🎯' },
   { id: 'tasks', label: 'Задачі', icon: '✅' },
+  { id: 'weekly', label: 'Тижневий план', icon: '🗓️' },
   { id: 'projects', label: 'Проєкти', icon: '📁' },
   { id: 'members', label: 'Команда', icon: '👥' },
+  { id: 'templates', label: 'Шаблони', icon: '📋' },
 ];
 
 export function App() {
@@ -47,8 +49,10 @@ export function App() {
         {tab === 'dashboard' && <DashboardView />}
         {tab === 'goals' && <GoalsView />}
         {tab === 'tasks' && <TasksView />}
+        {tab === 'weekly' && <WeeklyView />}
         {tab === 'projects' && <ProjectsView />}
         {tab === 'members' && <MembersView />}
+        {tab === 'templates' && <TemplatesView />}
       </main>
     </div>
   );

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { api, type DashboardSummary, type Project, type Member } from './api';
+import { api, type DashboardSummary, type Project, type Member, type WeeklyPlan, type Template } from './api';
+
+const DOW = ['', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд'];
 
 function useAsync<T>(fn: () => Promise<T>, deps: unknown[] = []) {
   const [data, setData] = useState<T | null>(null);
@@ -74,6 +76,56 @@ export function ProjectsView() {
           </div>
         ))}
         {data && !data.projects?.length && <p className="muted">Проєктів немає.</p>}
+      </div>
+    </div>
+  );
+}
+
+// ── Тижневий план ──
+export function WeeklyView() {
+  const { data, err, loading, reload } = useAsync<WeeklyPlan>(() => api.weeklyPlan());
+  const byDay = (d: number) => (data?.items || []).filter((i) => i.day_of_week === d).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
+  return (
+    <div>
+      <div className="page-head"><h2>🗓️ Тижневий план</h2>
+        {data?.week_start && <span className="muted" style={{ fontSize: 12 }}>тиждень від {data.week_start}</span>}
+        <button className="sec" style={{ marginLeft: 'auto' }} onClick={reload}>{loading ? '…' : '↻'}</button></div>
+      {err && <p className="err">{err}</p>}
+      <div className="week-grid">
+        {[1, 2, 3, 4, 5, 6, 7].map((d) => (
+          <div key={d} className="week-col">
+            <div className="week-dow">{DOW[d]}</div>
+            {byDay(d).map((i) => (
+              <div key={i.id} className="week-item" style={{ opacity: i.done ? 0.55 : 1 }}>
+                {i.time && <span className="muted" style={{ fontSize: 11 }}>{i.time}</span>} {i.title}
+                {i.done && <span className="badge done" style={{ marginLeft: 4 }}>✓</span>}
+              </div>
+            ))}
+            {!byDay(d).length && <div className="muted" style={{ fontSize: 11, opacity: 0.5 }}>—</div>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ── Шаблони ──
+export function TemplatesView() {
+  const { data, err, loading, reload } = useAsync<{ templates: Template[] }>(() => api.templates());
+  return (
+    <div>
+      <div className="page-head"><h2>📋 Шаблони</h2>
+        <button className="sec" style={{ marginLeft: 'auto' }} onClick={reload}>{loading ? '…' : '↻'}</button></div>
+      {err && <p className="err">{err}</p>}
+      <div className="task-list">
+        {(data?.templates || []).map((t) => (
+          <div key={t.id} className="task-row" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1 }}><span className="muted" style={{ fontSize: 11 }}>#{t.id}</span> {t.title}</span>
+            <span className="chip">{t.repeat_type}</span>
+            {Array.isArray(t.assignee_ids) && t.assignee_ids.length ? <span className="muted" style={{ fontSize: 12 }}>👤 {t.assignee_ids.length}</span> : null}
+          </div>
+        ))}
+        {data && !data.templates?.length && <p className="muted">Шаблонів немає.</p>}
       </div>
     </div>
   );

@@ -89,7 +89,19 @@ export const api = {
   createProject: (name: string, description = '') =>
     req('/projects', { method: 'POST', body: JSON.stringify({ name, description }) }),
   members: () => req<{ members: Member[] }>('/company/members'),
+
+  weeklyPlan: (weekStart?: string) =>
+    req<WeeklyPlan>(`/weekly-plans${qs({ week_start_date: weekStart })}`),
+  templates: () => req<{ templates: Template[] }>('/templates'),
 };
+
+export type WeeklyItem = {
+  id: number; day_of_week: number; time?: string | null; title: string; done: boolean;
+  expected_time?: number | null; actual_time?: number | null; type?: string | null;
+  linked_task?: { id: number; status: string } | null;
+};
+export type WeeklyPlan = { plan_id: number | null; week_start: string; items: WeeklyItem[] };
+export type Template = { id: number; title: string; repeat_type: string; repeat_day?: unknown; assignee_ids?: number[] };
 
 export type DashboardSummary = {
   period?: string;
