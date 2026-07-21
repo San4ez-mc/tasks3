@@ -96,9 +96,11 @@ export function WeeklyView() {
           <div key={d} className="week-col">
             <div className="week-dow">{DOW[d]}</div>
             {byDay(d).map((i) => (
-              <div key={i.id} className="week-item" style={{ opacity: i.done ? 0.55 : 1 }}>
+              <div key={i.id} className="week-item" style={{ opacity: i.done ? 0.7 : 1 }}>
                 {i.time && <span className="muted" style={{ fontSize: 11 }}>{i.time}</span>} {i.title}
                 {i.done && <span className="badge done" style={{ marginLeft: 4 }}>✓</span>}
+                {(i.expected_time || i.actual_time) ? <div className="muted" style={{ fontSize: 10 }}>⏱ {i.actual_time ?? 0}/{i.expected_time ?? 0}хв</div> : null}
+                {(i.fact_notes || i.actual_result) && <div className="week-fact">📝 {i.fact_notes || i.actual_result}</div>}
               </div>
             ))}
             {!byDay(d).length && <div className="muted" style={{ fontSize: 11, opacity: 0.5 }}>—</div>}

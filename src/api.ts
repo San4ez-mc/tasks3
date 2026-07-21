@@ -84,8 +84,12 @@ function qs(params: Record<string, unknown>): string {
 
 export const api = {
   results: () => req<{ result?: ResultNode; data?: ResultNode } | ResultNode>('/results'),
+  getResult: (id: number) => req<ResultNode>(`/results/${id}`),
   updateResult: (id: number, fields: Record<string, unknown>) =>
     req(`/results/${id}`, { method: 'PATCH', body: JSON.stringify({ fields }) }),
+  createResult: (body: { title: string; parent_id?: number; description?: string; expected_result?: string }) =>
+    req('/results', { method: 'POST', body: JSON.stringify(body) }),
+  deleteResult: (id: number) => req(`/results/${id}`, { method: 'DELETE' }),
 
   listTasks: (f: TaskFilters = {}) =>
     req<{ tasks: Task[]; total: number; total_expected_time: number }>(`/tasks${qs(f as Record<string, unknown>)}`),
@@ -110,6 +114,7 @@ export const api = {
 export type WeeklyItem = {
   id: number; day_of_week: number; time?: string | null; title: string; done: boolean;
   expected_time?: number | null; actual_time?: number | null; type?: string | null;
+  fact_notes?: string | null; actual_result?: string | null; expected_result?: string | null;
   linked_task?: { id: number; status: string } | null;
 };
 export type WeeklyPlan = { plan_id: number | null; week_start: string; items: WeeklyItem[] };
