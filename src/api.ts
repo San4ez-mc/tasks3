@@ -35,10 +35,51 @@ export type ResultNode = {
   [k: string]: unknown;
 };
 
+export type Task = {
+  id: number;
+  title: string;
+  status: string;
+  assignee?: { id: number; name: string };
+  due_date?: string | null;
+  result_id?: number | null;
+  description?: string | null;
+  expected_result?: string | null;
+  expected_time?: number | null;
+  actual_time?: number | null;
+  actual_result?: string | null;
+  created_at?: string | null;
+  updated_at?: string | null;
+  type?: string | null;
+  reporter_id?: number | null;
+};
+
+export type TaskFilters = {
+  status?: string;
+  assignee_id?: number;
+  result_id?: number;
+  date_from?: string;
+  date_to?: string;
+  title_search?: string;
+  limit?: number;
+};
+
+function qs(params: Record<string, unknown>): string {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v !== undefined && v !== '' && v !== 0) p.set(k, String(v));
+  const s = p.toString();
+  return s ? `?${s}` : '';
+}
+
 export const api = {
   results: () => req<{ result?: ResultNode; data?: ResultNode } | ResultNode>('/results'),
   updateResult: (id: number, fields: Record<string, unknown>) =>
     req(`/results/${id}`, { method: 'PATCH', body: JSON.stringify({ fields }) }),
+
+  listTasks: (f: TaskFilters = {}) =>
+    req<{ tasks: Task[]; total: number; total_expected_time: number }>(`/tasks${qs(f as Record<string, unknown>)}`),
+  getTask: (id: number) => req<{ task: Task } | Task>(`/tasks/${id}`),
+  updateTask: (id: number, fields: Record<string, unknown>) =>
+    req(`/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
   createTask: (body: Record<string, unknown>) =>
     req('/tasks', { method: 'POST', body: JSON.stringify(body) }),
 };
