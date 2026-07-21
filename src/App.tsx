@@ -2,16 +2,20 @@ import { useState } from 'react';
 import { getToken, setToken } from './api';
 import { GoalsView } from './GoalsView';
 import { TasksView } from './TasksView';
+import { DashboardView, ProjectsView, MembersView } from './Views';
 
-type Tab = 'goals' | 'tasks';
+type Tab = 'dashboard' | 'goals' | 'tasks' | 'projects' | 'members';
 const NAV: { id: Tab; label: string; icon: string }[] = [
+  { id: 'dashboard', label: 'Дашборд', icon: '📊' },
   { id: 'goals', label: 'Цілі', icon: '🎯' },
   { id: 'tasks', label: 'Задачі', icon: '✅' },
+  { id: 'projects', label: 'Проєкти', icon: '📁' },
+  { id: 'members', label: 'Команда', icon: '👥' },
 ];
 
 export function App() {
   const [token, setTok] = useState(getToken());
-  const [tab, setTab] = useState<Tab>('goals');
+  const [tab, setTab] = useState<Tab>('dashboard');
 
   if (!token) {
     return (
@@ -40,8 +44,11 @@ export function App() {
         <button className="nav-item logout" onClick={() => { localStorage.removeItem('tracker_token'); setTok(''); }}>↩ Вийти</button>
       </aside>
       <main className="content">
+        {tab === 'dashboard' && <DashboardView />}
         {tab === 'goals' && <GoalsView />}
         {tab === 'tasks' && <TasksView />}
+        {tab === 'projects' && <ProjectsView />}
+        {tab === 'members' && <MembersView />}
       </main>
     </div>
   );

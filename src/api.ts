@@ -82,7 +82,24 @@ export const api = {
     req(`/tasks/${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
   createTask: (body: Record<string, unknown>) =>
     req('/tasks', { method: 'POST', body: JSON.stringify(body) }),
+
+  dashboard: (period = 'month') =>
+    req<DashboardSummary>(`/dashboard/summary${qs({ period })}`),
+  listProjects: () => req<{ projects: Project[]; total: number }>('/projects'),
+  createProject: (name: string, description = '') =>
+    req('/projects', { method: 'POST', body: JSON.stringify({ name, description }) }),
+  members: () => req<{ members: Member[] }>('/company/members'),
 };
+
+export type DashboardSummary = {
+  period?: string;
+  tasks_by_status: { open: number; in_progress: number; done: number; cancelled: number };
+  completion_rate: number;
+  overdue: number;
+  top_assignees: { name: string; done: number }[];
+};
+export type Project = { id: number; name: string; description: string; status: string; member_count: number; created_at: string };
+export type Member = { id: number; name: string; email: string; role: string };
 
 // Дерево з різних форматів відповіді
 export function extractTree(resp: unknown): ResultNode[] {
