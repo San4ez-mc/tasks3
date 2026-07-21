@@ -12,6 +12,7 @@ export function TasksView() {
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
   const [sel, setSel] = useState<Task | null>(null);
+  const [creating, setCreating] = useState(false);
 
   async function load() {
     setLoading(true); setErr('');
@@ -29,7 +30,8 @@ export function TasksView() {
       <div className="page-head">
         <h2>✅ Задачі</h2>
         <span className="muted" style={{ fontSize: 12 }}>{total} задач · план {totalTime} хв</span>
-        <button className="sec" style={{ marginLeft: 'auto' }} onClick={load}>{loading ? '…' : '↻'}</button>
+        <button style={{ marginLeft: 'auto' }} onClick={() => setCreating(true)}>+ Задача</button>
+        <button className="sec" onClick={load}>{loading ? '…' : '↻'}</button>
       </div>
 
       {/* Фільтри */}
@@ -63,6 +65,52 @@ export function TasksView() {
       </div>
 
       {sel && <TaskDetail task={sel} onClose={() => setSel(null)} onSaved={() => { setSel(null); load(); }} />}
+      {creating && <TaskCreate onClose={() => setCreating(false)} onCreated={() => { setCreating(false); load(); }} />}
+    </div>
+  );
+}
+
+function TaskCreate({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const [f, setF] = useState({ title: '', expected_result: '', description: '', due_date: '', expected_time: 30, actual_time: 30, priority: 'medium' });
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  const set = (k: keyof typeof f, v: unknown) => setF((p) => ({ ...p, [k]: v }));
+
+  async function create() {
+    if (!f.title.trim() || !f.expected_result.trim()) { setErr('Назва й очікуваний результат обовʼязкові.'); return; }
+    setSaving(true); setErr('');
+    try {
+      await api.createTask({
+        title: f.title, expected_result: f.expected_result, description: f.description || undefined,
+        due_date: f.due_date || undefined, expected_time: f.expected_time, actual_time: Math.max(1, f.actual_time), priority: f.priority,
+      });
+      onCreated();
+    } catch (e) { setErr((e as Error).message); setSaving(false); }
+  }
+
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="panel" onClick={(e) => e.stopPropagation()}>
+        <div className="panel-head"><h3 style={{ margin: 0, fontSize: 16 }}>Нова задача</h3><button className="sec" style={{ marginLeft: 'auto' }} onClick={onClose}>✕</button></div>
+        <Field label="Назва *"><input value={f.title} onChange={(e) => set('title', e.target.value)} autoFocus /></Field>
+        <Field label="Очікуваний результат *"><textarea rows={2} value={f.expected_result} onChange={(e) => set('expected_result', e.target.value)} /></Field>
+        <Field label="Опис"><textarea rows={2} value={f.description} onChange={(e) => set('description', e.target.value)} /></Field>
+        <div className="grid2">
+          <Field label="Дедлайн"><input type="date" value={f.due_date} onChange={(e) => set('due_date', e.target.value)} /></Field>
+          <Field label="Пріоритет">
+            <select value={f.priority} onChange={(e) => set('priority', e.target.value)}>
+              <option value="low">Низький</option><option value="medium">Середній</option><option value="high">Високий</option>
+            </select>
+          </Field>
+          <Field label="Очікуваний час (хв)"><input type="number" value={f.expected_time} onChange={(e) => set('expected_time', Number(e.target.value))} /></Field>
+          <Field label="Факт. час (хв) *"><input type="number" value={f.actual_time} onChange={(e) => set('actual_time', Number(e.target.value))} /></Field>
+        </div>
+        {err && <p className="err">{err}</p>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <button onClick={create} disabled={saving}>{saving ? 'Створюю…' : '＋ Створити'}</button>
+          <button className="sec" onClick={onClose}>Скасувати</button>
+        </div>
+      </div>
     </div>
   );
 }

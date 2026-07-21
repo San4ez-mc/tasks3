@@ -10,6 +10,18 @@ export function setToken(t: string) {
   localStorage.setItem('tracker_token', t.trim());
 }
 
+// #326 Вхід email+пароль → API-токен (публічний ендпоінт, без Bearer).
+export async function login(email: string, password: string): Promise<{ token: string; user?: unknown }> {
+  const res = await fetch(`${BASE}/auth/login`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  });
+  const j = await res.json().catch(() => ({}));
+  if (!res.ok || !j.token) throw new Error(j.error || `HTTP ${res.status}`);
+  setToken(j.token);
+  return j;
+}
+
 async function req<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${BASE}${path}`, {
     ...init,
