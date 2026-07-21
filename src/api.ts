@@ -108,6 +108,8 @@ export const api = {
 
   weeklyPlan: (weekStart?: string) =>
     req<WeeklyPlan>(`/weekly-plans${qs({ week_start_date: weekStart })}`),
+  weeklyAddItem: (body: { day_of_week: number; title: string; expected_result: string; actual_time: number; time?: string; week_start_date?: string }) =>
+    req('/weekly-plans/items', { method: 'POST', body: JSON.stringify(body) }),
   templates: () => req<{ templates: Template[] }>('/templates'),
 };
 

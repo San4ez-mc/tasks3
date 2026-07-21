@@ -84,6 +84,7 @@ export function ProjectsView() {
 // ── Тижневий план ──
 export function WeeklyView() {
   const { data, err, loading, reload } = useAsync<WeeklyPlan>(() => api.weeklyPlan());
+  const [addDay, setAddDay] = useState<number | null>(null);
   const byDay = (d: number) => (data?.items || []).filter((i) => i.day_of_week === d).sort((a, b) => (a.time || '').localeCompare(b.time || ''));
   return (
     <div>
@@ -103,9 +104,42 @@ export function WeeklyView() {
                 {(i.fact_notes || i.actual_result) && <div className="week-fact">📝 {i.fact_notes || i.actual_result}</div>}
               </div>
             ))}
-            {!byDay(d).length && <div className="muted" style={{ fontSize: 11, opacity: 0.5 }}>—</div>}
+            <button className="mini" style={{ width: '100%', marginTop: 4 }} onClick={() => setAddDay(d)}>＋</button>
           </div>
         ))}
+      </div>
+      {addDay != null && <WeeklyItemAdd day={addDay} weekStart={data?.week_start} onClose={() => setAddDay(null)} onAdded={() => { setAddDay(null); reload(); }} />}
+    </div>
+  );
+}
+
+function WeeklyItemAdd({ day, weekStart, onClose, onAdded }: { day: number; weekStart?: string; onClose: () => void; onAdded: () => void }) {
+  const [f, setF] = useState({ title: '', expected_result: '', actual_time: 30, time: '' });
+  const [saving, setSaving] = useState(false);
+  const [err, setErr] = useState('');
+  async function add() {
+    if (!f.title.trim() || !f.expected_result.trim()) { setErr('Назва й очікуваний результат обовʼязкові.'); return; }
+    setSaving(true); setErr('');
+    try {
+      await api.weeklyAddItem({ day_of_week: day, title: f.title, expected_result: f.expected_result, actual_time: Math.max(1, f.actual_time), time: f.time || undefined, week_start_date: weekStart });
+      onAdded();
+    } catch (e) { setErr((e as Error).message); setSaving(false); }
+  }
+  return (
+    <div className="overlay" onClick={onClose}>
+      <div className="panel" onClick={(e) => e.stopPropagation()}>
+        <div className="panel-head"><h3 style={{ margin: 0, fontSize: 16 }}>Пункт плану — {DOW[day]}</h3><button className="sec" style={{ marginLeft: 'auto' }} onClick={onClose}>✕</button></div>
+        <div className="field"><label>Назва *</label><input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} autoFocus /></div>
+        <div className="field"><label>Очікуваний результат *</label><textarea rows={2} value={f.expected_result} onChange={(e) => setF({ ...f, expected_result: e.target.value })} /></div>
+        <div className="grid2">
+          <div className="field"><label>Час</label><input type="time" value={f.time} onChange={(e) => setF({ ...f, time: e.target.value })} /></div>
+          <div className="field"><label>Факт. час (хв) *</label><input type="number" value={f.actual_time} onChange={(e) => setF({ ...f, actual_time: Number(e.target.value) })} /></div>
+        </div>
+        {err && <p className="err">{err}</p>}
+        <div style={{ display: 'flex', gap: 8, marginTop: 12 }}>
+          <button onClick={add} disabled={saving}>{saving ? '…' : '＋ Додати'}</button>
+          <button className="sec" onClick={onClose}>Скасувати</button>
+        </div>
       </div>
     </div>
   );
