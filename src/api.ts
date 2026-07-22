@@ -89,7 +89,7 @@ export const api = {
     req(`/results/${id}`, { method: 'PATCH', body: JSON.stringify({ fields }) }),
   createResult: (body: { title: string; parent_id?: number; description?: string; expected_result?: string }) =>
     req('/results', { method: 'POST', body: JSON.stringify(body) }),
-  deleteResult: (id: number) => req(`/results/${id}`, { method: 'DELETE' }),
+  deleteResult: (id: number) => req(`/results/${id}`, { method: 'DELETE', body: JSON.stringify({ confirm: true }) }),
 
   listTasks: (f: TaskFilters = {}) =>
     req<{ tasks: Task[]; total: number; total_expected_time: number }>(`/tasks${qs(f as Record<string, unknown>)}`),
@@ -111,6 +111,15 @@ export const api = {
   weeklyAddItem: (body: { day_of_week: number; title: string; expected_result: string; actual_time: number; time?: string; week_start_date?: string }) =>
     req('/weekly-plans/items', { method: 'POST', body: JSON.stringify(body) }),
   templates: () => req<{ templates: Template[] }>('/templates'),
+  createTemplate: (body: { title: string; repeat_type: string; repeat_day?: string; assignee_ids?: number[] }) =>
+    req('/templates', { method: 'POST', body: JSON.stringify(body) }),
+  updateTemplate: (id: number, fields: Record<string, unknown>) =>
+    req(`/templates/${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
+  deleteTemplate: (id: number) => req(`/templates/${id}`, { method: 'DELETE', body: JSON.stringify({ confirm: true }) }),
+
+  getProject: (id: number) => req(`/projects/${id}`),
+  updateProject: (id: number, fields: { name?: string; description?: string; status?: string }) =>
+    req(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
 };
 
 export type WeeklyItem = {
