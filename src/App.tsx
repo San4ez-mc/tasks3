@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { getToken, setToken, login } from './api';
 import { GoalsView } from './GoalsView';
 import { TasksView } from './TasksView';
-import { DashboardView, ProjectsView, MembersView, WeeklyView, TemplatesView } from './Views';
+import { DashboardView, ProjectsView, MembersView, WeeklyView, TemplatesView, SearchView } from './Views';
 
-type Tab = 'dashboard' | 'goals' | 'tasks' | 'weekly' | 'projects' | 'members' | 'templates';
+type Tab = 'dashboard' | 'goals' | 'tasks' | 'weekly' | 'projects' | 'members' | 'templates' | 'search';
 const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: 'dashboard', label: 'Дашборд', icon: '📊' },
   { id: 'goals', label: 'Цілі', icon: '🎯' },
@@ -13,6 +13,7 @@ const NAV: { id: Tab; label: string; icon: string }[] = [
   { id: 'projects', label: 'Проєкти', icon: '📁' },
   { id: 'members', label: 'Команда', icon: '👥' },
   { id: 'templates', label: 'Шаблони', icon: '📋' },
+  { id: 'search', label: 'Пошук', icon: '🔍' },
 ];
 
 export function App() {
@@ -42,6 +43,7 @@ export function App() {
         {tab === 'projects' && <ProjectsView />}
         {tab === 'members' && <MembersView />}
         {tab === 'templates' && <TemplatesView />}
+        {tab === 'search' && <SearchView />}
       </main>
     </div>
   );

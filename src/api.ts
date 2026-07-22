@@ -120,6 +120,13 @@ export const api = {
   getProject: (id: number) => req(`/projects/${id}`),
   updateProject: (id: number, fields: { name?: string; description?: string; status?: string }) =>
     req(`/projects/${id}`, { method: 'PATCH', body: JSON.stringify(fields) }),
+
+  search: (q: string) => req<{
+    query: string;
+    tasks: { id: number; title: string; status: string }[];
+    results: { id: number; title: string }[];
+    projects: { id: number; name: string }[];
+  }>(`/search${qs({ q })}`),
 };
 
 export type WeeklyItem = {

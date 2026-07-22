@@ -227,6 +227,55 @@ export function TemplatesView() {
   );
 }
 
+// ── Пошук ──
+export function SearchView() {
+  const [q, setQ] = useState('');
+  const [res, setRes] = useState<{ tasks: any[]; results: any[]; projects: any[] } | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [err, setErr] = useState('');
+  async function run() {
+    if (!q.trim()) return;
+    setLoading(true); setErr('');
+    try { setRes(await api.search(q.trim())); } catch (e) { setErr((e as Error).message); } finally { setLoading(false); }
+  }
+  const total = res ? res.tasks.length + res.results.length + res.projects.length : 0;
+  return (
+    <div>
+      <div className="page-head"><h2>🔍 Пошук</h2>{res && <span className="muted" style={{ fontSize: 12 }}>знайдено {total}</span>}</div>
+      <div className="filters">
+        <input style={{ flex: 1 }} placeholder="Пошук по задачах, цілях, проєктах…" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && run()} autoFocus />
+        <button onClick={run} disabled={loading}>{loading ? '…' : 'Шукати'}</button>
+      </div>
+      {err && <p className="err">{err}</p>}
+      {res && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <SearchGroup title="Задачі" items={res.tasks.map((t) => ({ id: t.id, label: t.title, extra: t.status }))} icon="✅" />
+          <SearchGroup title="Цілі" items={res.results.map((r) => ({ id: r.id, label: r.title }))} icon="🎯" />
+          <SearchGroup title="Проєкти" items={res.projects.map((p) => ({ id: p.id, label: p.name }))} icon="📁" />
+          {total === 0 && <p className="muted">Нічого не знайдено.</p>}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SearchGroup({ title, items, icon }: { title: string; items: { id: number; label: string; extra?: string }[]; icon: string }) {
+  if (!items.length) return null;
+  return (
+    <div>
+      <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>{icon} {title} ({items.length})</div>
+      <div className="task-list">
+        {items.map((i) => (
+          <div key={i.id} className="task-row" style={{ cursor: 'default' }}>
+            <span style={{ flex: 1 }}><span className="muted" style={{ fontSize: 11 }}>#{i.id}</span> {i.label}</span>
+            {i.extra && <span className="chip">{i.extra}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 // ── Команда ──
 export function MembersView() {
   const { data, err, loading, reload } = useAsync<{ members: Member[] }>(() => api.members());
