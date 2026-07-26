@@ -27,7 +27,7 @@ button.sec { background: var(--card2); border: 1px solid var(--border); }
 .nav-item:hover { background: var(--card2); color: var(--fg); }
 .nav-item.active { background: var(--card2); color: var(--fg); }
 .nav-item.logout { margin-top: auto; color: var(--subtle); }
-.content { flex: 1; padding: 22px 26px; max-width: 1000px; }
+.content { flex: 1; min-width: 0; padding: 22px 26px; }
 
 .page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
 .page-head h2 { font-size: 18px; margin: 0; }
