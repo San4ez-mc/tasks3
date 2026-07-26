@@ -15,7 +15,7 @@ button.sec { background: var(--card2); border: 1px solid var(--border); }
 .muted { color: var(--muted); } .err { color: var(--danger); }
 
 /* Логін */
-.login-wrap { min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+.login-wrap { min-height: 100vh; background: linear-gradient(rgba(13,17,23,.5),rgba(13,17,23,.78)), url("/login-bg.png") center/cover no-repeat; display: flex; align-items: center; justify-content: center; }
 .login-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 28px; width: 340px; display: flex; flex-direction: column; gap: 12px; }
 .brand { font-size: 18px; font-weight: 700; }
 
